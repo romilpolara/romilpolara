@@ -173,9 +173,14 @@ def fetch_contributions(username: str) -> dict[str, object]:
     active_days = sum(1 for d in days if int(d["count"]) > 0)
 
     monthly_totals: dict[str, int] = defaultdict(int)
+    weekday_names = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    weekday_totals: dict[str, int] = {name: 0 for name in weekday_names}
     for d in days:
         month_key = str(d["date"])[:7]
-        monthly_totals[month_key] += int(d["count"])
+        count = int(d["count"])
+        monthly_totals[month_key] += count
+        dt = date.fromisoformat(str(d["date"]))
+        weekday_totals[weekday_names[dt.weekday()]] += count
 
     repo_telemetry = fetch_repositories(username, headers)
 
@@ -189,6 +194,7 @@ def fetch_contributions(username: str) -> dict[str, object]:
         "longest_streak": longest_streak,
         "best_day": best_day,
         "monthly_totals": dict(sorted(monthly_totals.items())),
+        "weekday_totals": weekday_totals,
         **repo_telemetry,
         "days": days,
     }
