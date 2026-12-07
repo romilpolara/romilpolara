@@ -1,66 +1,120 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 376" width="640" height="376" role="img" aria-label="Neofetch info card for Romil Polara">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 514" width="640" height="514" role="img" aria-label="Neofetch and ML spec card for Romil Polara">
   <style>
     @keyframes lineIn {
       from { opacity: 0; transform: translateX(-10px); }
       to   { opacity: 1; transform: translateX(0); }
     }
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
     .line {
       opacity: 0;
       animation: lineIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    .bar-fill {
+      transform-box: fill-box;
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: growBar 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
   </style>
-  <rect x="0.5" y="0.5" width="639" height="375" rx="10" fill="#0d1117" stroke="#30363d" />
+  <rect x="0.5" y="0.5" width="639" height="513" rx="10" fill="#0d1117" stroke="#30363d" />
   <path d="M 1 10.5 Q 1 1 10.5 1 L 629.5 1 Q 639 1 639 10.5 L 639 34 L 1 34 Z" fill="#161b22" />
   <line x1="1" y1="34" x2="639" y2="34" stroke="#30363d" />
   <circle cx="18" cy="17.0" r="5" fill="#ff5f56" />
   <circle cx="34" cy="17.0" r="5" fill="#ffbd2e" />
   <circle cx="50" cy="17.0" r="5" fill="#27c93f" />
-  <text x="320.0" y="21.0" text-anchor="middle" fill="#8b949e" font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="11.5">romil@github: ~/neofetch</text>
-  <g font-family="'JetBrains Mono', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace">
-  <g class="line" style="animation-delay: 0.12s">
-    <text x="24" y="68" font-size="14" font-weight="700"><tspan fill="#39d353">romil</tspan><tspan fill="#8b949e">@</tspan><tspan fill="#58a6ff">github</tspan><tspan fill="#8b949e">  (Romil Polara · @romilpolara)</tspan></text>
+  <text x="320.0" y="21.0" text-anchor="middle" fill="#8b949e" font-family="'JetBrains Mono', 'SFMono-Regular', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace" font-size="11.5">romil@github: ~/neofetch --vision</text>
+  <g font-family="'JetBrains Mono', 'SFMono-Regular', 'DejaVu Sans Mono', 'Liberation Mono', 'Courier New', monospace">
+  <g class="line" style="animation-delay: 0.10s">
+    <text x="24" y="66" font-size="14" font-weight="700"><tspan fill="#39d353">romil</tspan><tspan fill="#8b949e">@</tspan><tspan fill="#58a6ff">github</tspan><tspan fill="#8b949e">  (Romil Polara · @romilpolara)</tspan></text>
   </g>
-  <g class="line" style="animation-delay: 0.20s">
-    <text x="24" y="88" fill="#30363d" font-size="13">------------------------------------------</text>
+  <g class="line" style="animation-delay: 0.17s">
+    <line x1="24" y1="84" x2="616" y2="84" stroke="#21262d" stroke-width="1" />
   </g>
-  <g class="line" style="animation-delay: 0.28s">
-    <text x="24" y="118" fill="#39d353" font-size="13.5" font-weight="700">Now:</text>
-    <text x="138" y="118" fill="#e6edf3" font-size="13.5">M.Tech AI &amp; ML @ MIT-WPU | DataLense &amp; TruthLens</text>
+  <g class="line" style="animation-delay: 0.24s">
+    <text x="24" y="110" fill="#39d353" font-size="13" font-weight="700">Now:</text>
+    <text x="138" y="110" fill="#e6edf3" font-size="13">M.Tech AI &amp; ML @ MIT-WPU | DataLense &amp;</text>
   </g>
-  <g class="line" style="animation-delay: 0.36s">
-    <text x="24" y="144" fill="#58a6ff" font-size="13.5" font-weight="700">Prev:</text>
-    <text x="138" y="144" fill="#e6edf3" font-size="13.5">B.Tech Computer Engineering | Computer Vision &amp;</text>
+  <g class="line" style="animation-delay: 0.31s">
+    <text x="24" y="132" fill="#39d353" font-size="13" font-weight="700"></text>
+    <text x="138" y="132" fill="#e6edf3" font-size="13">TruthLens</text>
   </g>
-  <g class="line" style="animation-delay: 0.44s">
-    <text x="24" y="170" fill="#58a6ff" font-size="13.5" font-weight="700"></text>
-    <text x="138" y="170" fill="#e6edf3" font-size="13.5">YOLO</text>
+  <g class="line" style="animation-delay: 0.38s">
+    <text x="24" y="154" fill="#58a6ff" font-size="13" font-weight="700">Prev:</text>
+    <text x="138" y="154" fill="#e6edf3" font-size="13">B.Tech Computer Engineering | Computer Vision &amp;</text>
+  </g>
+  <g class="line" style="animation-delay: 0.45s">
+    <text x="24" y="176" fill="#58a6ff" font-size="13" font-weight="700"></text>
+    <text x="138" y="176" fill="#e6edf3" font-size="13">YOLO</text>
   </g>
   <g class="line" style="animation-delay: 0.52s">
-    <text x="24" y="196" fill="#d2a8ff" font-size="13.5" font-weight="700">Stack:</text>
-    <text x="138" y="196" fill="#e6edf3" font-size="13.5">Python, PyTorch, YOLOv8/v11, OpenCV, FastAPI,</text>
+    <text x="24" y="198" fill="#d2a8ff" font-size="13" font-weight="700">Stack:</text>
+    <text x="138" y="198" fill="#e6edf3" font-size="13">Python, PyTorch, YOLOv8/v11, OpenCV, FastAPI,</text>
   </g>
-  <g class="line" style="animation-delay: 0.60s">
-    <text x="24" y="222" fill="#d2a8ff" font-size="13.5" font-weight="700"></text>
-    <text x="138" y="222" fill="#e6edf3" font-size="13.5">Pandas, SQL, Docker</text>
+  <g class="line" style="animation-delay: 0.59s">
+    <text x="24" y="220" fill="#d2a8ff" font-size="13" font-weight="700"></text>
+    <text x="138" y="220" fill="#e6edf3" font-size="13">Pandas, SQL, Docker</text>
   </g>
-  <g class="line" style="animation-delay: 0.68s">
-    <text x="24" y="248" fill="#ffa657" font-size="13.5" font-weight="700">Highlights:</text>
-    <text x="138" y="248" fill="#e6edf3" font-size="13.5">Waste Detection System, TruthLens Forensics,</text>
+  <g class="line" style="animation-delay: 0.66s">
+    <text x="24" y="242" fill="#ffa657" font-size="13" font-weight="700">Highlights:</text>
+    <text x="138" y="242" fill="#e6edf3" font-size="13">Waste Detection System, TruthLens Forensics,</text>
   </g>
-  <g class="line" style="animation-delay: 0.76s">
-    <text x="24" y="274" fill="#ffa657" font-size="13.5" font-weight="700"></text>
-    <text x="138" y="274" fill="#e6edf3" font-size="13.5">MARL Cyber Defense</text>
+  <g class="line" style="animation-delay: 0.73s">
+    <text x="24" y="264" fill="#ffa657" font-size="13" font-weight="700"></text>
+    <text x="138" y="264" fill="#e6edf3" font-size="13">MARL Cyber Defense</text>
   </g>
-  <g class="line" style="animation-delay: 0.84s">
-    <rect x="24" y="316" width="24" height="14" rx="3" fill="#161b22" stroke="#30363d" stroke-width="0.6" />
-    <rect x="52" y="316" width="24" height="14" rx="3" fill="#ff5f56" stroke="#30363d" stroke-width="0.6" />
-    <rect x="80" y="316" width="24" height="14" rx="3" fill="#39d353" stroke="#30363d" stroke-width="0.6" />
-    <rect x="108" y="316" width="24" height="14" rx="3" fill="#ffbd2e" stroke="#30363d" stroke-width="0.6" />
-    <rect x="136" y="316" width="24" height="14" rx="3" fill="#58a6ff" stroke="#30363d" stroke-width="0.6" />
-    <rect x="164" y="316" width="24" height="14" rx="3" fill="#d2a8ff" stroke="#30363d" stroke-width="0.6" />
-    <rect x="192" y="316" width="24" height="14" rx="3" fill="#79c0ff" stroke="#30363d" stroke-width="0.6" />
-    <rect x="220" y="316" width="24" height="14" rx="3" fill="#d0d7de" stroke="#30363d" stroke-width="0.6" />
-    <text x="616" y="327" text-anchor="end" fill="#8b949e" font-size="11.5">https://github.com/romilpolara</text>
+  <g class="line" style="animation-delay: 0.80s">
+    <line x1="24" y1="284" x2="616" y2="284" stroke="#21262d" />
+    <text x="24" y="302" fill="#8b949e" font-size="11" font-weight="700">ACTIVE RESEARCH &amp; ENGINEERING FOCUS</text>
+  </g>
+  <g class="line" style="animation-delay: 0.87s">
+    <text x="24" y="320" fill="#c9d1d9" font-size="12">Computer Vision &amp; YOLO</text>
+    <rect x="239" y="311" width="335" height="9" rx="4.5" fill="#161b22" stroke="#30363d" stroke-width="0.6" />
+    <rect x="239" y="311" width="308.2" height="9" rx="4.5" fill="#39d353" class="bar-fill" style="animation-delay: 0.92s" />
+    <text x="616" y="320" text-anchor="end" fill="#8b949e" font-size="11">92%</text>
+  </g>
+  <g class="line" style="animation-delay: 0.94s">
+    <text x="24" y="344" fill="#c9d1d9" font-size="12">AI Forensics &amp; TruthLens</text>
+    <rect x="239" y="335" width="335" height="9" rx="4.5" fill="#161b22" stroke="#30363d" stroke-width="0.6" />
+    <rect x="239" y="335" width="288.1" height="9" rx="4.5" fill="#58a6ff" class="bar-fill" style="animation-delay: 0.99s" />
+    <text x="616" y="344" text-anchor="end" fill="#8b949e" font-size="11">86%</text>
+  </g>
+  <g class="line" style="animation-delay: 1.01s">
+    <text x="24" y="368" fill="#c9d1d9" font-size="12">MARL &amp; Multi-Agent RL</text>
+    <rect x="239" y="359" width="335" height="9" rx="4.5" fill="#161b22" stroke="#30363d" stroke-width="0.6" />
+    <rect x="239" y="359" width="268.0" height="9" rx="4.5" fill="#d2a8ff" class="bar-fill" style="animation-delay: 1.06s" />
+    <text x="616" y="368" text-anchor="end" fill="#8b949e" font-size="11">80%</text>
+  </g>
+  <g class="line" style="animation-delay: 1.08s">
+    <rect x="24.0" y="402" width="60.4" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="54.2" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">Python</text>
+    <rect x="90.4" y="402" width="67.8" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="124.3" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">PyTorch</text>
+    <rect x="164.2" y="402" width="90.0" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="209.2" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">YOLOv8/v11</text>
+    <rect x="260.2" y="402" width="60.4" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="290.4" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">OpenCV</text>
+    <rect x="326.6" y="402" width="67.8" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="360.5" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">FastAPI</text>
+    <rect x="400.4" y="402" width="60.4" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="430.6" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">Pandas</text>
+    <rect x="466.8" y="402" width="38.2" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="485.9" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">SQL</text>
+    <rect x="511.0" y="402" width="60.4" height="21" rx="5" fill="#161b22" stroke="#30363d" />
+    <text x="541.2" y="416" text-anchor="middle" fill="#c9d1d9" font-size="11">Docker</text>
+  </g>
+  <g class="line" style="animation-delay: 1.15s">
+    <rect x="24" y="480" width="24" height="13" rx="3" fill="#161b22" stroke="#30363d" stroke-width="0.6" />
+    <rect x="52" y="480" width="24" height="13" rx="3" fill="#ff5f56" stroke="#30363d" stroke-width="0.6" />
+    <rect x="80" y="480" width="24" height="13" rx="3" fill="#39d353" stroke="#30363d" stroke-width="0.6" />
+    <rect x="108" y="480" width="24" height="13" rx="3" fill="#ffbd2e" stroke="#30363d" stroke-width="0.6" />
+    <rect x="136" y="480" width="24" height="13" rx="3" fill="#58a6ff" stroke="#30363d" stroke-width="0.6" />
+    <rect x="164" y="480" width="24" height="13" rx="3" fill="#d2a8ff" stroke="#30363d" stroke-width="0.6" />
+    <rect x="192" y="480" width="24" height="13" rx="3" fill="#79c0ff" stroke="#30363d" stroke-width="0.6" />
+    <rect x="220" y="480" width="24" height="13" rx="3" fill="#d0d7de" stroke="#30363d" stroke-width="0.6" />
+    <text x="616" y="491" text-anchor="end" fill="#8b949e" font-size="11.5">https://github.com/romilpolara</text>
   </g>
   </g>
 </svg>

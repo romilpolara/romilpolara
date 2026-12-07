@@ -1,8 +1,8 @@
 {
   "username": "romilpolara",
-  "fetched_at": "2026-12-07T18:21:17.719852+00:00",
-  "total_contributions": 41,
-  "computed_total": 41,
+  "fetched_at": "2026-12-07T18:29:42.975147+00:00",
+  "total_contributions": 42,
+  "computed_total": 42,
   "active_days": 18,
   "current_streak": 2,
   "longest_streak": 4,
@@ -24,8 +24,121 @@
     "2026-09": 4,
     "2026-10": 1,
     "2026-11": 0,
-    "2026-12": 13
+    "2026-12": 14
   },
+  "total_public_repos": 13,
+  "source_repos_count": 9,
+  "fork_repos_count": 4,
+  "languages": [
+    {
+      "name": "Python",
+      "count": 6,
+      "pct": 66.7
+    },
+    {
+      "name": "Jupyter Notebook",
+      "count": 2,
+      "pct": 22.2
+    },
+    {
+      "name": "HTML",
+      "count": 1,
+      "pct": 11.1
+    }
+  ],
+  "repositories": [
+    {
+      "name": "romilpolara",
+      "url": "https://github.com/romilpolara/romilpolara",
+      "fork": false,
+      "language": "Python",
+      "description": ""
+    },
+    {
+      "name": "DataLense",
+      "url": "https://github.com/romilpolara/DataLense",
+      "fork": false,
+      "language": "Python",
+      "description": ""
+    },
+    {
+      "name": "Python_for_AI",
+      "url": "https://github.com/romilpolara/Python_for_AI",
+      "fork": false,
+      "language": "Jupyter Notebook",
+      "description": ""
+    },
+    {
+      "name": "GenTrace-AI",
+      "url": "https://github.com/romilpolara/GenTrace-AI",
+      "fork": false,
+      "language": "Python",
+      "description": ""
+    },
+    {
+      "name": "flask_api",
+      "url": "https://github.com/romilpolara/flask_api",
+      "fork": false,
+      "language": "HTML",
+      "description": ""
+    },
+    {
+      "name": "A2A",
+      "url": "https://github.com/romilpolara/A2A",
+      "fork": true,
+      "language": "Shell",
+      "description": "Agent2Agent (A2A) is an open protocol enabling communication and interoperability between opaque agentic applications."
+    },
+    {
+      "name": "garbage-detection",
+      "url": "https://github.com/romilpolara/garbage-detection",
+      "fork": false,
+      "language": "Python",
+      "description": ""
+    },
+    {
+      "name": "generative-ai",
+      "url": "https://github.com/romilpolara/generative-ai",
+      "fork": true,
+      "language": "Jupyter Notebook",
+      "description": "Gemini Live API wealth advisor demo"
+    },
+    {
+      "name": "90DaysOfDevOps",
+      "url": "https://github.com/romilpolara/90DaysOfDevOps",
+      "fork": true,
+      "language": "Shell",
+      "description": "This repository is a Challenge for the DevOps Community to get stronger in DevOps.The reason for making this Public is so that others can learn from the community and help each other grow."
+    },
+    {
+      "name": "Community-Based-Garbage-Management-System",
+      "url": "https://github.com/romilpolara/Community-Based-Garbage-Management-System",
+      "fork": false,
+      "language": "Python",
+      "description": ""
+    },
+    {
+      "name": "Air-Quality-and-Health-Impact-Data---Delhi",
+      "url": "https://github.com/romilpolara/Air-Quality-and-Health-Impact-Data---Delhi",
+      "fork": false,
+      "language": "Jupyter Notebook",
+      "description": ""
+    },
+    {
+      "name": "Maze-Game",
+      "url": "https://github.com/romilpolara/Maze-Game",
+      "fork": false,
+      "language": "Python",
+      "description": "This is my first collage project. And i am created a simple Maze game using 'Tkinter' module in python. Author- romil polara Topic- Maze Gmae"
+    },
+    {
+      "name": "labelImg",
+      "url": "https://github.com/romilpolara/labelImg",
+      "fork": true,
+      "language": "Python",
+      "description": "LabelImg is now part of the Label Studio community. The popular image annotation tool created by Tzutalin is no longer actively being developed, but you can check out Label Studio, the open source \u2026"
+    }
+  ],
   "days": [
     {
       "date": "2025-12-07",
@@ -1854,7 +1967,7 @@
     },
     {
       "date": "2026-12-07",
-      "count": 5,
+      "count": 6,
       "level": 3
     }
   ]

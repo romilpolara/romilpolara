@@ -1,5 +1,8 @@
 """Render data/contributions.json into an animated GitHub-style heatmap SVG.
 
+Includes peak-day callout ring, diagonal slide-down reveal, Less -> More legend,
+and enriched streak/active-days stats footer.
+
 Usage:
     python scripts/render_heatmap_svg.py
     STATIC=1 python scripts/render_heatmap_svg.py
@@ -57,7 +60,6 @@ def organize_weeks(days: list[dict[str, object]]) -> list[list[dict[str, object]
 
     for entry in days:
         dt = date.fromisoformat(str(entry["date"]))
-        # Convert Python weekday (Mon=0..Sun=6) to Sunday-first index (Sun=0..Sat=6)
         dow = (dt.weekday() + 1) % 7
         if dow == 0 and any(current_week):
             weeks.append(current_week)
@@ -76,7 +78,7 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
     weeks = organize_weeks(days)
 
     width = 860
-    height = 224
+    height = 226
     header_h = 32
     grid_x = 48
     grid_y = 66
@@ -85,12 +87,13 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
     step = cell_size + cell_gap
 
     font_family = (
-        "'JetBrains Mono', 'Fira Code', 'SFMono-Regular', "
-        "Consolas, 'Liberation Mono', Menlo, monospace"
+        "'JetBrains Mono', 'SFMono-Regular', 'DejaVu Sans Mono', "
+        "'Liberation Mono', 'Courier New', monospace"
     )
 
     best_day = data.get("best_day") or {}
     best_count = int(best_day.get("count") or 0) if isinstance(best_day, dict) else 0
+    best_date = str(best_day.get("date") or "") if isinstance(best_day, dict) else ""
     peak_threshold = max(8, int(best_count * 0.75)) if best_count > 0 else 8
 
     # Month labels aligned to the week where each month starts
@@ -118,8 +121,9 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
             f'font-family="{font_family}" font-size="10">{label}</text>'
         )
 
-    # Day cells with diagonal wave delay
+    # Day cells + peak-day highlight ring
     cells_svg: list[str] = []
+    peak_ring = ""
     for w_idx, week in enumerate(weeks):
         for dow, entry in enumerate(week):
             if entry is None:
@@ -144,15 +148,23 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
                 f"<title>{count} {noun} on {day_str}</title></rect>"
             )
 
-    # Stats footer & Less -> More legend
-    footer_y = grid_y + 7 * step + 28
+            if best_date and str(entry["date"]) == best_date and best_count > 0:
+                ring_anim = "" if static else ' class="cell" style="animation-delay: 0.95s"'
+                peak_ring = (
+                    f'  <rect x="{x - 1.5}" y="{y - 1.5}" width="{cell_size + 3}" '
+                    f'height="{cell_size + 3}" rx="3.5" fill="none" stroke="#69f0a0" '
+                    f'stroke-width="1.3"{ring_anim} />'
+                )
+
+    footer_y = grid_y + 7 * step + 29
     total = int(data.get("total_contributions") or 0)
+    active_days = int(data.get("active_days") or 0)
     current_streak = int(data.get("current_streak") or 0)
     longest_streak = int(data.get("longest_streak") or 0)
     username = html.escape(str(data.get("username") or "romilpolara"))
 
     stats_text = (
-        f"{total:,} contributions in the last year  ·  "
+        f"{total:,} contributions · {active_days} active days · "
         f"streak: {current_streak}d (best {longest_streak}d)"
     )
 
@@ -192,10 +204,11 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
   <circle cx="18" cy="{header_h / 2}" r="5" fill="#ff5f56" />
   <circle cx="34" cy="{header_h / 2}" r="5" fill="#ffbd2e" />
   <circle cx="50" cy="{header_h / 2}" r="5" fill="#27c93f" />
-  <text x="{width / 2}" y="{header_h / 2 + 4}" text-anchor="middle" fill="#8b949e" font-family="{font_family}" font-size="11.5">{username}@github: ~/contributions ({total:,} this year)</text>
+  <text x="{width / 2}" y="{header_h / 2 + 4}" text-anchor="middle" fill="#8b949e" font-family="{font_family}" font-size="11.5">{username}@github: ~/contributions ({total:,} this year · peak {best_count} on {html.escape(best_date)})</text>
 {chr(10).join(month_labels)}
 {chr(10).join(weekday_labels)}
 {chr(10).join(cells_svg)}
+{peak_ring}
   <text x="{grid_x}" y="{footer_y}" fill="#8b949e" font-family="{font_family}" font-size="11">{stats_text}</text>
 {chr(10).join(legend_parts)}
 </svg>

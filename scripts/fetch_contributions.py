@@ -1,8 +1,11 @@
-"""Fetch GitHub contribution calendar without a token and save structured JSON.
+"""Fetch GitHub contributions and public repository telemetry without a token.
 
-Scrapes https://github.com/users/<username>/contributions and extracts daily
-counts, contribution levels, streaks, best day, and monthly totals into
-data/contributions.json.
+Scrapes:
+- https://github.com/users/<username>/contributions
+- https://github.com/<username>?tab=repositories
+
+Writes data/contributions.json with daily cells, streaks, best day, monthly
+totals, source repo breakdown, and language percentages.
 
 Usage:
     python scripts/fetch_contributions.py
@@ -15,7 +18,7 @@ import argparse
 import json
 import os
 import re
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -35,7 +38,6 @@ def parse_tooltip_count(text: str, level: int) -> int:
     match = COUNT_RE.match(cleaned)
     if match:
         return int(match.group(1))
-    # Fallback heuristic if tooltip markup ever omits the number
     return level
 
 
@@ -52,7 +54,6 @@ def compute_streaks(days: list[dict[str, object]], today: date) -> tuple[int, in
             running = 0
 
     by_date = {str(d["date"]): int(d["count"]) for d in days}
-    # Current streak may end today or yesterday if today has 0 commits so far
     current = 0
     cursor = today
     if by_date.get(cursor.isoformat(), 0) == 0:
@@ -67,17 +68,65 @@ def compute_streaks(days: list[dict[str, object]], today: date) -> tuple[int, in
     return current, longest
 
 
+def fetch_repositories(username: str, headers: dict[str, str]) -> dict[str, object]:
+    """Scrape public repository list and compute source-repo language breakdown."""
+    url = f"https://github.com/{username}?tab=repositories"
+    resp = requests.get(url, headers=headers, timeout=20)
+    resp.raise_for_status()
+
+    soup = BeautifulSoup(resp.text, "html.parser")
+    repos: list[dict[str, object]] = []
+    for li in soup.select("#user-repositories-list li"):
+        link = li.select_one("h3 a")
+        if not link:
+            continue
+        name = link.get_text(strip=True)
+        href = str(link.get("href") or f"/{username}/{name}")
+        is_fork = "Forked from" in li.get_text(" ")
+        lang_el = li.select_one('span[itemprop="programmingLanguage"]')
+        lang = lang_el.get_text(strip=True) if lang_el else ""
+        desc_el = li.select_one('p[itemprop="description"]')
+        desc = desc_el.get_text(" ", strip=True) if desc_el else ""
+        repos.append(
+            {
+                "name": name,
+                "url": f"https://github.com{href}" if href.startswith("/") else href,
+                "fork": is_fork,
+                "language": lang,
+                "description": desc,
+            }
+        )
+
+    source_repos = [r for r in repos if not r["fork"]]
+    lang_counts = Counter(str(r["language"]) for r in source_repos if r["language"])
+    total_lang = sum(lang_counts.values()) or 1
+    languages = [
+        {
+            "name": lang,
+            "count": count,
+            "pct": round(count * 100.0 / total_lang, 1),
+        }
+        for lang, count in lang_counts.most_common()
+    ]
+
+    return {
+        "total_public_repos": len(repos),
+        "source_repos_count": len(source_repos),
+        "fork_repos_count": len(repos) - len(source_repos),
+        "languages": languages,
+        "repositories": repos,
+    }
+
+
 def fetch_contributions(username: str) -> dict[str, object]:
-    """Fetch and parse GitHub's public contributions HTML fragment."""
-    url = f"https://github.com/users/{username}/contributions"
-    resp = requests.get(
-        url,
-        headers={
-            "User-Agent": f"{username}-profile-heatmap/1.0",
-            "Accept": "text/html",
-        },
-        timeout=20,
-    )
+    """Fetch and parse GitHub's public contributions + repositories HTML."""
+    headers = {
+        "User-Agent": f"{username}-profile-telemetry/2.0",
+        "Accept": "text/html",
+    }
+
+    contrib_url = f"https://github.com/users/{username}/contributions"
+    resp = requests.get(contrib_url, headers=headers, timeout=20)
     resp.raise_for_status()
 
     soup = BeautifulSoup(resp.text, "html.parser")
@@ -128,6 +177,8 @@ def fetch_contributions(username: str) -> dict[str, object]:
         month_key = str(d["date"])[:7]
         monthly_totals[month_key] += int(d["count"])
 
+    repo_telemetry = fetch_repositories(username, headers)
+
     return {
         "username": username,
         "fetched_at": datetime.now(timezone.utc).isoformat(),
@@ -138,12 +189,13 @@ def fetch_contributions(username: str) -> dict[str, object]:
         "longest_streak": longest_streak,
         "best_day": best_day,
         "monthly_totals": dict(sorted(monthly_totals.items())),
+        **repo_telemetry,
         "days": days,
     }
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Fetch GitHub contributions into JSON.")
+    parser = argparse.ArgumentParser(description="Fetch GitHub contributions and repos into JSON.")
     parser.add_argument(
         "-u",
         "--username",
@@ -163,7 +215,7 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(
-        f"Saved {len(payload['days'])} days for {args.username} "
+        f"Saved {len(payload['days'])} days, {payload['total_public_repos']} repos "
         f"({payload['total_contributions']} contributions) -> {args.output}"
     )
 
