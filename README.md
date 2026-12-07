@@ -14,8 +14,8 @@
 
 <br><br>
 
-<h3><code>romil@github ~ $ ./architecture --pipeline</code></h3>
-<img src="./pipeline-hud.svg" width="860" alt="AI, Computer Vision, Forensics, and MARL Architecture Pipeline" />
+<h3><code>romil@github ~ $ tail -f /dev/github.atom</code></h3>
+<img src="./live-feed.svg" width="860" alt="Neural signal visualizer and live GitHub event stream" />
 
 <br><br>
 

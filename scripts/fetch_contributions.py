@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import re
+import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -118,6 +119,71 @@ def fetch_repositories(username: str, headers: dict[str, str]) -> dict[str, obje
     }
 
 
+def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6) -> list[dict[str, str]]:
+    """Fetch recent public GitHub events from the user's Atom feed."""
+    url = f"https://github.com/{username}.atom"
+    try:
+        resp = requests.get(url, headers=headers, timeout=20)
+        resp.raise_for_status()
+        root = ET.fromstring(resp.text)
+    except Exception:
+        return []
+
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    events: list[dict[str, str]] = []
+    for entry in root.findall("a:entry", ns)[:limit]:
+        pub_el = entry.find("a:published", ns)
+        title_el = entry.find("a:title", ns)
+        content_el = entry.find("a:content", ns)
+
+        pub_raw = (pub_el.text or "").strip() if pub_el is not None else ""
+        day_str = pub_raw[:10] if len(pub_raw) >= 10 else ""
+        title = " ".join((title_el.text or "").split()) if title_el is not None else ""
+
+        detail = ""
+        if content_el is not None and content_el.text:
+            soup = BeautifulSoup(content_el.text, "html.parser")
+            detail = soup.get_text(" ", strip=True)
+
+        lower = (title + " " + detail).lower()
+        if "merged" in lower:
+            kind = "MERGE"
+        elif "opened" in lower:
+            kind = "PR"
+        elif "pushed" in lower or "commit" in lower:
+            kind = "PUSH"
+        elif "created" in lower:
+            kind = "BRANCH"
+        elif "deleted" in lower:
+            kind = "CLEAN"
+        elif "starred" in lower:
+            kind = "STAR"
+        else:
+            kind = "EVENT"
+
+        summary = detail or title
+        # Strip leading username & noisy date stamp if present
+        prefix = f"{username} "
+        if summary.lower().startswith(prefix.lower()):
+            summary = summary[len(prefix) :]
+        summary = re.sub(
+            r"\s*·\s*[A-Za-z]+\s+\d{1,2},\s+\d{4}\s+\d{1,2}:\d{2}\s*",
+            " · ",
+            summary,
+        )
+        summary = " ".join(summary.split())
+
+        events.append(
+            {
+                "date": day_str,
+                "kind": kind,
+                "title": title,
+                "summary": summary[:120],
+            }
+        )
+    return events
+
+
 def fetch_contributions(username: str) -> dict[str, object]:
     """Fetch and parse GitHub's public contributions + repositories HTML."""
     headers = {
@@ -183,6 +249,7 @@ def fetch_contributions(username: str) -> dict[str, object]:
         weekday_totals[weekday_names[dt.weekday()]] += count
 
     repo_telemetry = fetch_repositories(username, headers)
+    recent_activity = fetch_recent_activity(username, headers)
 
     return {
         "username": username,
@@ -195,6 +262,7 @@ def fetch_contributions(username: str) -> dict[str, object]:
         "best_day": best_day,
         "monthly_totals": dict(sorted(monthly_totals.items())),
         "weekday_totals": weekday_totals,
+        "recent_activity": recent_activity,
         **repo_telemetry,
         "days": days,
     }

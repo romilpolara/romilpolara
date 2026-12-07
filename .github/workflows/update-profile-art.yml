@@ -21,10 +21,11 @@ jobs:
       - run: pip install requests==2.32.3 beautifulsoup4==4.12.3
       - run: python scripts/fetch_contributions.py
       - run: python scripts/render_hero_banner.py
+      - run: python scripts/render_live_feed.py
       - run: python scripts/render_repo_spotlight.py
       - run: python scripts/render_heatmap_svg.py
       - run: python scripts/render_activity_pulse.py
       - uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: refresh contribution graph & telemetry [skip ci]"
-          file_pattern: "data/contributions.json contrib-heatmap.svg hero-banner.svg repo-spotlight.svg activity-pulse.svg"
+          file_pattern: "data/contributions.json contrib-heatmap.svg hero-banner.svg live-feed.svg repo-spotlight.svg activity-pulse.svg"
