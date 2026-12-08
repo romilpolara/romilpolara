@@ -15,7 +15,7 @@
 <br><br>
 
 <h3><code>romil@github ~ $ tail -f /dev/github.atom</code></h3>
-<img src="./live-feed.svg" width="860" alt="Neural signal visualizer and live GitHub event stream" />
+<img src="./live-feed.svg" width="860" alt="Live GitHub event stream" />
 
 <br><br>
 
