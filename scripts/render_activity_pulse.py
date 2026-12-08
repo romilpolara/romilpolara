@@ -135,6 +135,8 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
     total_contribs = int(data.get("total_contributions") or 0)
     active_days = max(1, int(data.get("active_days") or 1))
     avg_active = total_contribs / active_days
+    synced_ist = html.escape(str(data.get("fetched_at_ist") or ""))
+    sync_suffix = f" · {synced_ist}" if synced_ist else ""
 
     style_block = ""
     line_cls = ""
@@ -176,7 +178,7 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
   <circle cx="18" cy="{header_h / 2}" r="5" fill="#ff5f56" />
   <circle cx="34" cy="{header_h / 2}" r="5" fill="#ffbd2e" />
   <circle cx="50" cy="{header_h / 2}" r="5" fill="#27c93f" />
-  <text x="{width / 2}" y="{header_h / 2 + 4}" text-anchor="middle" fill="#8b949e" font-family="{font_family}" font-size="11.5">romil@github: ~/telemetry --velocity (avg {avg_active:.1f}/active day · top: {top_day})</text>
+  <text x="{width / 2}" y="{header_h / 2 + 4}" text-anchor="middle" fill="#8b949e" font-family="{font_family}" font-size="11.5">romil@github: ~/telemetry --velocity (avg {avg_active:.1f}/active day · top: {top_day}{sync_suffix})</text>
 
   <g>
     <rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="7" fill="#161b22" stroke="#30363d" />

@@ -1,11 +1,12 @@
-"""Fetch GitHub contributions and public repository telemetry without a token.
+"""Fetch GitHub contributions, repos, and live recent activity without a token.
 
 Scrapes:
 - https://github.com/users/<username>/contributions
 - https://github.com/<username>?tab=repositories
+- https://github.com/<username>.atom (plus public Events API & local git log)
 
-Writes data/contributions.json with daily cells, streaks, best day, monthly
-totals, source repo breakdown, and language percentages.
+Timestamps are normalized to IST (UTC+05:30) and events are sorted strictly
+newest-first, filtering out automated `[skip ci]` telemetry commits.
 
 Usage:
     python scripts/fetch_contributions.py
@@ -18,17 +19,39 @@ import argparse
 import json
 import os
 import re
+import subprocess
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 
 DEFAULT_USERNAME = "romilpolara"
+IST = timezone(timedelta(hours=5, minutes=30))
 COUNT_RE = re.compile(r"^(\d+)\s+contribution", re.IGNORECASE)
 TOTAL_RE = re.compile(r"([\d,]+)\s+contribution", re.IGNORECASE)
+
+
+def parse_iso_dt(raw: str) -> datetime:
+    """Parse ISO/GitHub timestamp strings into timezone-aware UTC datetime."""
+    text = raw.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    # Handle Atom format like "2026-12-07 08:08:32 -0800"
+    for fmt in ("%Y-%m-%d %H:%M:%S %z", "%Y-%m-%d %H:%M:%S UTC"):
+        try:
+            dt = datetime.strptime(text, fmt)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        except ValueError:
+            pass
+    dt = datetime.fromisoformat(text)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
 
 
 def parse_tooltip_count(text: str, level: int) -> int:
@@ -119,8 +142,14 @@ def fetch_repositories(username: str, headers: dict[str, str]) -> dict[str, obje
     }
 
 
-def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6) -> list[dict[str, str]]:
-    """Fetch recent public GitHub events from the user's Atom feed."""
+def is_bot_telemetry_commit(text: str) -> bool:
+    """Ignore automated telemetry refresh commits so real work stays visible."""
+    lower = text.lower()
+    return "[skip ci]" in lower or "chore: refresh contribution graph" in lower
+
+
+def fetch_atom_events(username: str, headers: dict[str, str]) -> list[dict[str, object]]:
+    """Parse GitHub public Atom feed into timestamped event dicts."""
     url = f"https://github.com/{username}.atom"
     try:
         resp = requests.get(url, headers=headers, timeout=20)
@@ -130,20 +159,31 @@ def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6
         return []
 
     ns = {"a": "http://www.w3.org/2005/Atom"}
-    events: list[dict[str, str]] = []
-    for entry in root.findall("a:entry", ns)[:limit]:
+    events: list[dict[str, object]] = []
+    for entry in root.findall("a:entry", ns)[:15]:
+        upd_el = entry.find("a:updated", ns)
         pub_el = entry.find("a:published", ns)
         title_el = entry.find("a:title", ns)
         content_el = entry.find("a:content", ns)
 
-        pub_raw = (pub_el.text or "").strip() if pub_el is not None else ""
-        day_str = pub_raw[:10] if len(pub_raw) >= 10 else ""
-        title = " ".join((title_el.text or "").split()) if title_el is not None else ""
+        raw_ts = ""
+        if upd_el is not None and upd_el.text:
+            raw_ts = upd_el.text
+        elif pub_el is not None and pub_el.text:
+            raw_ts = pub_el.text
 
+        try:
+            dt_utc = parse_iso_dt(raw_ts)
+        except Exception:
+            continue
+
+        title = " ".join((title_el.text or "").split()) if title_el is not None else ""
         detail = ""
         if content_el is not None and content_el.text:
-            soup = BeautifulSoup(content_el.text, "html.parser")
-            detail = soup.get_text(" ", strip=True)
+            detail = BeautifulSoup(content_el.text, "html.parser").get_text(" ", strip=True)
+
+        if is_bot_telemetry_commit(title + " " + detail):
+            continue
 
         lower = (title + " " + detail).lower()
         if "merged" in lower:
@@ -162,7 +202,6 @@ def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6
             kind = "EVENT"
 
         summary = detail or title
-        # Strip leading username & noisy date stamp if present
         prefix = f"{username} "
         if summary.lower().startswith(prefix.lower()):
             summary = summary[len(prefix) :]
@@ -173,21 +212,203 @@ def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6
         )
         summary = " ".join(summary.split())
 
+        dt_ist = dt_utc.astimezone(IST)
         events.append(
             {
-                "date": day_str,
+                "ts": dt_utc.timestamp(),
+                "date": dt_ist.strftime("%Y-%m-%d"),
+                "time_ist": dt_ist.strftime("%m-%d %H:%M"),
                 "kind": kind,
                 "title": title,
-                "summary": summary[:120],
+                "summary": summary[:140],
             }
         )
     return events
 
 
+def fetch_api_events(username: str, headers: dict[str, str]) -> list[dict[str, object]]:
+    """Fetch public events from GitHub REST API (uses GITHUB_TOKEN if present)."""
+    api_headers = {**headers, "Accept": "application/vnd.github+json"}
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    if token:
+        api_headers["Authorization"] = f"Bearer {token}"
+
+    try:
+        resp = requests.get(
+            f"https://api.github.com/users/{username}/events/public?per_page=15",
+            headers=api_headers,
+            timeout=15,
+        )
+        if resp.status_code != 200:
+            return []
+        raw_events = resp.json()
+    except Exception:
+        return []
+
+    events: list[dict[str, object]] = []
+    for ev in raw_events:
+        if not isinstance(ev, dict):
+            continue
+        ev_type = str(ev.get("type") or "")
+        repo = str((ev.get("repo") or {}).get("name") or "")
+        created = str(ev.get("created_at") or "")
+        payload = ev.get("payload") or {}
+        try:
+            dt_utc = parse_iso_dt(created)
+        except Exception:
+            continue
+
+        kind = "EVENT"
+        summary = f"{ev_type} in {repo}"
+        if ev_type == "PushEvent":
+            kind = "PUSH"
+            ref = str(payload.get("ref") or "").replace("refs/heads/", "") or "main"
+            commits = payload.get("commits") or []
+            msg = str(commits[-1].get("message") or "").splitlines()[0] if commits else ""
+            sha = str(commits[-1].get("sha") or "")[:7] if commits else ""
+            if is_bot_telemetry_commit(msg):
+                continue
+            detail = f" · {sha} {msg}".strip() if msg else ""
+            summary = f"pushed to {ref} in {repo}{detail}"
+        elif ev_type == "PullRequestEvent":
+            action = str(payload.get("action") or "updated")
+            pr = payload.get("pull_request") or {}
+            num = pr.get("number") or ""
+            title = str(pr.get("title") or "")
+            merged = bool(pr.get("merged"))
+            kind = "MERGE" if merged else "PR"
+            verb = "merged" if merged else action
+            summary = f"{verb} {repo}#{num} · {title}".strip()
+        elif ev_type == "CreateEvent":
+            kind = "BRANCH"
+            ref_type = str(payload.get("ref_type") or "branch")
+            ref = str(payload.get("ref") or "")
+            summary = f"created {ref_type} {ref} in {repo}".strip()
+        elif ev_type == "DeleteEvent":
+            kind = "CLEAN"
+            ref = str(payload.get("ref") or "")
+            summary = f"deleted branch {ref} in {repo}".strip()
+        elif ev_type == "WatchEvent":
+            kind = "STAR"
+            summary = f"starred {repo}"
+        else:
+            continue
+
+        if is_bot_telemetry_commit(summary):
+            continue
+
+        dt_ist = dt_utc.astimezone(IST)
+        events.append(
+            {
+                "ts": dt_utc.timestamp(),
+                "date": dt_ist.strftime("%Y-%m-%d"),
+                "time_ist": dt_ist.strftime("%m-%d %H:%M"),
+                "kind": kind,
+                "title": summary,
+                "summary": summary[:140],
+            }
+        )
+    return events
+
+
+def fetch_local_git_events(username: str) -> list[dict[str, object]]:
+    """Include recent non-bot commits from the local repo so current pushes appear immediately."""
+    try:
+        out = subprocess.check_output(
+            ["git", "log", "-n", "6", "--format=%h|%cI|%s"],
+            text=True,
+            timeout=5,
+            stderr=subprocess.DEVNULL,
+        )
+    except Exception:
+        return []
+
+    events: list[dict[str, object]] = []
+    for line in out.splitlines():
+        parts = line.split("|", 2)
+        if len(parts) != 3:
+            continue
+        sha, iso_ts, msg = parts
+        if is_bot_telemetry_commit(msg):
+            continue
+        try:
+            dt_utc = parse_iso_dt(iso_ts)
+        except Exception:
+            continue
+        dt_ist = dt_utc.astimezone(IST)
+        events.append(
+            {
+                "ts": dt_utc.timestamp(),
+                "date": dt_ist.strftime("%Y-%m-%d"),
+                "time_ist": dt_ist.strftime("%m-%d %H:%M"),
+                "kind": "PUSH",
+                "title": f"pushed {username}/{username}",
+                "summary": f"pushed to main in {username}/{username} · {sha} {msg}"[:140],
+            }
+        )
+    return events
+
+
+def fetch_recent_activity(username: str, headers: dict[str, str], limit: int = 6) -> list[dict[str, object]]:
+    """Combine REST Events API, Atom feed, and local git log sorted newest-first."""
+    combined = (
+        fetch_api_events(username, headers)
+        + fetch_atom_events(username, headers)
+        + fetch_local_git_events(username)
+    )
+    # Sort newest first, preferring entries with commit messages/SHAs on ties
+    combined.sort(
+        key=lambda e: (float(e.get("ts") or 0.0), len(str(e.get("summary") or ""))),
+        reverse=True,
+    )
+
+    deduped: list[dict[str, object]] = []
+    seen_shas: set[str] = set()
+    seen_slots: list[tuple[str, str, float]] = []
+    repo_re = re.compile(r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)")
+    sha_re = re.compile(r"\b([0-9a-f]{7})\b")
+
+    for ev in combined:
+        summary = str(ev.get("summary") or "")
+        kind = str(ev.get("kind") or "EVENT")
+        ts = float(ev.get("ts") or 0.0)
+
+        sha_m = sha_re.search(summary)
+        if sha_m:
+            sha = sha_m.group(1)
+            if sha in seen_shas:
+                continue
+            seen_shas.add(sha)
+
+        repo_m = repo_re.search(summary)
+        repo = repo_m.group(1).lower() if repo_m else ""
+        # Collapse duplicate events for the same (kind, repo) within 120 seconds
+        if repo and any(
+            sk == kind and sr == repo and abs(sts - ts) <= 120.0
+            for sk, sr, sts in seen_slots
+        ):
+            continue
+        if repo:
+            seen_slots.append((kind, repo, ts))
+
+        deduped.append(
+            {
+                "date": ev["date"],
+                "time_ist": ev["time_ist"],
+                "kind": kind,
+                "title": ev["title"],
+                "summary": summary,
+            }
+        )
+        if len(deduped) >= limit:
+            break
+    return deduped
+
+
 def fetch_contributions(username: str) -> dict[str, object]:
-    """Fetch and parse GitHub's public contributions + repositories HTML."""
+    """Fetch and parse GitHub's public contributions + repositories + activity."""
     headers = {
-        "User-Agent": f"{username}-profile-telemetry/2.0",
+        "User-Agent": f"{username}-profile-telemetry/2.1",
         "Accept": "text/html",
     }
 
@@ -232,8 +453,9 @@ def fetch_contributions(username: str) -> dict[str, object]:
     computed_total = sum(int(d["count"]) for d in days)
     total_contributions = header_total if header_total is not None else computed_total
 
-    today = datetime.now(timezone.utc).date()
-    current_streak, longest_streak = compute_streaks(days, today)
+    now_utc = datetime.now(timezone.utc)
+    now_ist = now_utc.astimezone(IST)
+    current_streak, longest_streak = compute_streaks(days, now_ist.date())
 
     best_day = max(days, key=lambda d: (int(d["count"]), str(d["date"])), default=None)
     active_days = sum(1 for d in days if int(d["count"]) > 0)
@@ -253,7 +475,8 @@ def fetch_contributions(username: str) -> dict[str, object]:
 
     return {
         "username": username,
-        "fetched_at": datetime.now(timezone.utc).isoformat(),
+        "fetched_at": now_utc.isoformat(),
+        "fetched_at_ist": now_ist.strftime("%Y-%m-%d %H:%M IST"),
         "total_contributions": total_contributions,
         "computed_total": computed_total,
         "active_days": active_days,
@@ -289,8 +512,8 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(
-        f"Saved {len(payload['days'])} days, {payload['total_public_repos']} repos "
-        f"({payload['total_contributions']} contributions) -> {args.output}"
+        f"Saved {len(payload['days'])} days, {payload['total_public_repos']} repos, "
+        f"{len(payload['recent_activity'])} events ({payload['total_contributions']} contributions) -> {args.output}"
     )
 
 

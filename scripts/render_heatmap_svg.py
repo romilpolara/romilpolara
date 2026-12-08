@@ -162,11 +162,14 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
     current_streak = int(data.get("current_streak") or 0)
     longest_streak = int(data.get("longest_streak") or 0)
     username = html.escape(str(data.get("username") or "romilpolara"))
+    synced_ist = html.escape(str(data.get("fetched_at_ist") or ""))
 
     stats_text = (
         f"{total:,} contributions · {active_days} active days · "
         f"streak: {current_streak}d (best {longest_streak}d)"
     )
+    if synced_ist:
+        stats_text += f" · {synced_ist}"
 
     legend_x = width - 48 - (len(PALETTE) * 15) - 38
     legend_parts = [

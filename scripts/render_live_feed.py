@@ -55,24 +55,25 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
     for idx, ev in enumerate(events):
         kind = str(ev.get("kind") or "EVENT")
         color = KIND_COLORS.get(kind, "#58a6ff")
-        day_str = str(ev.get("date") or "")[5:]  # MM-DD
+        time_label = str(ev.get("time_ist") or str(ev.get("date") or "")[5:])
         summary = str(ev.get("summary") or ev.get("title") or "")
-        if len(summary) > 96:
-            summary = summary[:93].rstrip() + "..."
+        if len(summary) > 88:
+            summary = summary[:85].rstrip() + "..."
 
         anim = "" if static else f' class="feed-row" style="animation-delay: {0.10 + idx * 0.10:.2f}s"'
         rows_svg.append(
             f'  <g{anim}>\n'
             f'    <rect x="{rx + 16}" y="{row_y - 10}" width="52" height="15" rx="3.5" fill="#0d1117" stroke="{color}" stroke-opacity="0.55" />\n'
             f'    <text x="{rx + 42}" y="{row_y + 1}" text-anchor="middle" fill="{color}" font-family="{font_family}" font-size="9" font-weight="700">{html.escape(kind)}</text>\n'
-            f'    <text x="{rx + 80}" y="{row_y + 1}" fill="#6e7681" font-family="{font_family}" font-size="10.2">{html.escape(day_str)}</text>\n'
-            f'    <text x="{rx + 124}" y="{row_y + 1}" fill="#e6edf3" font-family="{font_family}" font-size="10.8">{html.escape(summary)}</text>\n'
+            f'    <text x="{rx + 78}" y="{row_y + 1}" fill="#6e7681" font-family="{font_family}" font-size="10">{html.escape(time_label)}</text>\n'
+            f'    <text x="{rx + 158}" y="{row_y + 1}" fill="#e6edf3" font-family="{font_family}" font-size="10.6">{html.escape(summary)}</text>\n'
             f"  </g>"
         )
         row_y += 22
 
     cursor_anim = "" if static else ' class="blink"'
     prompt_y = ry + rh - 12
+    synced_ist = html.escape(str(data.get("fetched_at_ist") or "live"))
 
     style_block = ""
     if not static:
@@ -106,7 +107,7 @@ def build_svg(data: dict[str, object], static: bool = False) -> str:
 
   <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="7" fill="#161b22" stroke="#30363d" />
   <text x="{rx + 16}" y="{ry + 20}" fill="#f0f6fc" font-family="{font_family}" font-size="11" font-weight="700">LIVE GITHUB EVENT STREAM</text>
-  <text x="{rx + rw - 16}" y="{ry + 20}" text-anchor="end" fill="#39d353" font-family="{font_family}" font-size="10">● LIVE ATOM</text>
+  <text x="{rx + rw - 16}" y="{ry + 20}" text-anchor="end" fill="#39d353" font-family="{font_family}" font-size="10">● SYNCED {synced_ist}</text>
 {chr(10).join(rows_svg)}
   <text x="{rx + 16}" y="{prompt_y}" fill="#8b949e" font-family="{font_family}" font-size="10.2">$ tail -f /users/romilpolara.atom</text>
   <rect x="{rx + 226}" y="{prompt_y - 9}" width="6.5" height="11" fill="#39d353"{cursor_anim} />
