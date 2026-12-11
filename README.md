@@ -1,26 +1,26 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/hero-banner.svg?v=1796957052" width="860" alt="Romil Polara AI/ML HUD Banner" />
+<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/hero-banner.svg?v=1797018491" width="860" alt="Romil Polara AI/ML HUD Banner" />
 
 <br><br>
 
 <h3><code>romil@github ~ $ whoami --vision</code></h3>
 <table>
   <tr>
-    <td valign="top"><img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/romil-ascii.svg?v=1796957052" width="370" alt="Color ASCII portrait of Romil Polara with YOLO vision overlay" /></td>
-    <td valign="top"><img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/info-card.svg?v=1796957052" width="490" alt="Neofetch and ML spec card" /></td>
+    <td valign="top"><img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/romil-ascii.svg?v=1797018491" width="370" alt="Color ASCII portrait of Romil Polara with YOLO vision overlay" /></td>
+    <td valign="top"><img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/info-card.svg?v=1797018491" width="490" alt="Neofetch and ML spec card" /></td>
   </tr>
 </table>
 
 <br><br>
 
 <h3><code>romil@github ~ $ tail -f /dev/github.atom</code></h3>
-<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/live-feed.svg?v=1796957052" width="860" alt="Live GitHub event stream" />
+<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/live-feed.svg?v=1797018491" width="860" alt="Live GitHub event stream" />
 
 <br><br>
 
 <h3><code>romil@github ~ $ ./projects --telemetry</code></h3>
-<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/repo-spotlight.svg?v=1796957052" width="860" alt="Featured repositories and Language DNA telemetry" />
+<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/repo-spotlight.svg?v=1797018491" width="860" alt="Featured repositories and Language DNA telemetry" />
 <br>
 <sub>
   <strong>Jump to:</strong>
@@ -34,9 +34,9 @@
 <br><br>
 
 <h3><code>romil@github ~ $ ./contributions.sh --telemetry</code></h3>
-<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/contrib-heatmap.svg?v=1796957052" width="860" alt="Romil Polara GitHub contribution heatmap" />
+<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/contrib-heatmap.svg?v=1797018491" width="860" alt="Romil Polara GitHub contribution heatmap" />
 <br>
-<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/activity-pulse.svg?v=1796957052" width="860" alt="Monthly commit velocity and weekday cadence" />
+<img src="https://raw.githubusercontent.com/romilpolara/romilpolara/main/activity-pulse.svg?v=1797018491" width="860" alt="Monthly commit velocity and weekday cadence" />
 
 <br><br>
 
